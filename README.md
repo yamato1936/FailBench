@@ -1,38 +1,67 @@
 # FailBench
 
-FailBench shows how agents fail, not just whether they pass.
+FailBench is a failure-first evaluation framework for teams debugging tool-using agents.
 
-It is an open-source, failure-first evaluation system for AI agents. Instead of stopping at pass/fail, FailBench normalizes execution episodes, labels failure modes, clusters structurally similar failures, extracts representative cases, and proposes harder follow-up tasks.
+Point it at an agent and a task suite, and FailBench produces failure clusters, representative traces, harder follow-up tasks, inspectable JSON artifacts, and an HTML report.
 
-The core artifact is not a dashboard and not a leaderboard. It is a failure map with inspectable evidence.
+Most eval tools tell you whether an agent passed. FailBench is built to show how it failed, which failure modes dominate, and what to test next.
 
-## Why Pass/Fail Is Not Enough
+## Who It Is For
 
-Most agent tooling emphasizes one of four things:
+FailBench is for engineers and researchers working on:
 
-- tracing and observability
-- leaderboard-style benchmarking
-- generic evaluation pipelines
-- prompt and experiment management
+- tool-calling chat agents
+- browser and computer-use agents
+- search and research agents
 
-Those are useful, but they leave a practical debugging gap:
+If your team is trying to understand why an agent is brittle, overconfident, loop-prone, or hard to improve, that is the core use case.
 
-1. How does this agent fail?
-2. Which failures dominate cost, latency, or risk?
-3. Which failures are really the same underlying mode?
-4. What should we test next?
+## What You Get
 
-FailBench is built around those questions.
+- failure clusters instead of a single aggregate score
+- representative traces to inspect first
+- harder follow-up tasks derived from discovered failures
+- inspectable JSON and JSONL artifacts for each run
+- an opinionated HTML report for debugging and sharing
 
-## What Makes FailBench Different
+## 60-Second Quickstart
 
-- Failure-first: the main output is a structured failure map, not a single score.
-- Vendor-neutral: adapters expose a small `run(task) -> episode` contract.
-- Artifact-driven: every run produces inspectable JSON artifacts and an HTML report.
-- Reproducible: seed tasks, normalized schemas, and deterministic mining logic ship together.
-- Actionable: clusters produce representative examples and harder next-step tasks.
+From the repository root:
 
-## Quickstart
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -m failbench.examples.demo
+```
+
+That is the fastest way to see the product. It runs the controlled baseline example and writes:
+
+- per-agent episodes and metrics under `artifacts/demo/`
+- a report at [`artifacts/demo/report.html`](artifacts/demo/report.html)
+- representative failure clusters and hard-case proposals
+
+The synthetic demo is the quickest path to understand the output shape. The LangGraph case study below is the proof that the same workflow works with a real OSS agent framework.
+
+## How FailBench Differs
+
+| Capability | Typical pass/fail eval tools | Typical observability tools | FailBench |
+| --- | --- | --- | --- |
+| Primary output | scorecards and pass rates | traces and session inspection | failure map with clusters, examples, and next tests |
+| Pass/fail focus | yes | sometimes | not the center |
+| Failure clustering | rare | rare | first-class |
+| Hard-case generation | rare | no | first-class |
+| Inspectable artifacts | sometimes | trace-heavy | JSON artifacts plus HTML report |
+
+## Proof: Real Adapter Case Study
+
+FailBench ships one validated external-framework adapter today:
+
+- `LangGraph`
+  Runnable via `.venv/bin/python -m failbench.examples.langgraph_case_study`
+  Adapter implementation: [`failbench/agents/langgraph_adapter.py`](failbench/agents/langgraph_adapter.py)
+  Real run artifacts: [`artifacts/langgraph-case-study/`](artifacts/langgraph-case-study/)
+
+If you want the real adapter case study rather than the controlled demo:
 
 ```bash
 python3 -m venv .venv
@@ -40,37 +69,17 @@ python3 -m venv .venv
 .venv/bin/python -m failbench.examples.langgraph_case_study
 ```
 
-That command runs the validated LangGraph adapter over the realistic case suite and writes committed artifacts to `artifacts/langgraph-case-study/`, including:
+This run executes a real compiled LangGraph over the realistic case suite, writes committed artifacts to [`artifacts/langgraph-case-study/`](artifacts/langgraph-case-study/), and generates an HTML report at [`artifacts/langgraph-case-study/report.html`](artifacts/langgraph-case-study/report.html).
 
-- normalized episodes
-- metrics and failure labels
-- failure clusters
-- hard-case proposals
-- an HTML report at [artifacts/langgraph-case-study/report.html](/home/toshi/FailBench/artifacts/langgraph-case-study/report.html)
+Observed in the committed baseline run:
 
-## Validated Real Adapter
+- `FALSE_CONFIDENCE`
+- `MISSING_INFORMATION_HANDLING`
+- `TOOL_ARGUMENT_ERROR`
+- `LOOPING_OR_STALL`
+- `FORMAT_NONCOMPLIANCE`
 
-FailBench ships one validated external-framework adapter today:
-
-- `LangGraph`
-  Runnable via `.venv/bin/python -m failbench.examples.langgraph_case_study`
-  Adapter implementation: [failbench/agents/langgraph_adapter.py](/home/toshi/FailBench/failbench/agents/langgraph_adapter.py)
-  Real run artifacts: [artifacts/langgraph-case-study](/home/toshi/FailBench/artifacts/langgraph-case-study)
-
-Observed in the committed baseline run: `FALSE_CONFIDENCE`, `MISSING_INFORMATION_HANDLING`, `TOOL_ARGUMENT_ERROR`, `LOOPING_OR_STALL`, and `FORMAT_NONCOMPLIANCE`.
-In the rerun, the fixed LangGraph agent cleared all failing clusters while still exposing recoverable tool-error traces on stale-selector and exact-match lookup cases.
-
-## README Case Study
-
-The repository includes a real LangGraph case study with a baseline agent, a concrete fix pass, and a rerun.
-
-Artifacts:
-
-- comparison report: [artifacts/langgraph-case-study/report.html](/home/toshi/FailBench/artifacts/langgraph-case-study/report.html)
-- metrics summary: [artifacts/langgraph-case-study/summary.json](/home/toshi/FailBench/artifacts/langgraph-case-study/summary.json)
-- case study note: [docs/langgraph-case-study.md](/home/toshi/FailBench/docs/langgraph-case-study.md)
-
-Measured improvement from the committed run:
+Measured improvement from the committed rerun:
 
 | Metric | Baseline | Fixed |
 | --- | ---: | ---: |
@@ -79,81 +88,69 @@ Measured improvement from the committed run:
 | Loop rate | 12.5% | 0.0% |
 | Recoverability rate | 0.0% | 100.0% |
 
-The fix was not “make the model bigger.” It was a concrete behavior change in the LangGraph agent:
+This case study is proof that FailBench works on a real OSS agent framework. It is not the only entrypoint.
 
-- require confirmation signals before treating browser actions as complete
-- abstain on missing evidence instead of guessing
-- recover from stale selectors and exact-match misses explicitly
-- refine noisy first-pass searches instead of stopping early
-- skip unnecessary tool calls on already-resolved JSON tasks
+More detail:
+
+- case study note: [`docs/langgraph-case-study.md`](docs/langgraph-case-study.md)
+- observed failures note: [`artifacts/langgraph-case-study/observed-failures.md`](artifacts/langgraph-case-study/observed-failures.md)
+- summary artifact: [`artifacts/langgraph-case-study/summary.json`](artifacts/langgraph-case-study/summary.json)
 
 ## Failure Map Figure
 
 ![FailBench LangGraph case study](docs/assets/langgraph-case-study.svg)
 
 Start with the orange bars: the baseline still loops and overcommits under uncertainty, while the fixed agent removes both patterns entirely.
-Then compare the success bars: the rerun is not just more accurate, it is more stable because the missing-information and confirmation failures were addressed directly.
-The recovered-path traces in the HTML report matter too: the fixed agent still hits tool errors, but it turns them into successful episodes instead of failed clusters.
+Then compare the green bars: the rerun is not just more accurate, it is more stable because the missing-information and confirmation failures were addressed directly.
+The recovered traces in the HTML report matter too: the fixed agent still hits tool errors, but it turns them into successful episodes instead of failed clusters.
 
-## Minimal Adapter Example
+## Build Your Own Adapter
+
+FailBench keeps the adapter contract intentionally small. An adapter only needs to expose:
+
+- `metadata() -> AgentInfo`
+- `run(task) -> Episode`
+
+Minimal example:
 
 ```python
-from failbench.agents.langgraph_adapter import build_langgraph_case_study_agents
+from failbench.agents.base import AgentAdapter
 from failbench.runner import ExperimentRunner
-from failbench.tasks import load_realistic_cases_suite
+from failbench.schemas import AgentInfo, Episode, Task
+
+
+class MyAgent(AgentAdapter):
+    def metadata(self) -> AgentInfo:
+        ...
+
+    def run(self, task: Task) -> Episode:
+        ...
+
 
 runner = ExperimentRunner(base_output_dir="artifacts", resume=False)
-summary = runner.run(
-    agents=build_langgraph_case_study_agents(),
-    tasks=load_realistic_cases_suite(),
-    experiment_name="langgraph-case-study",
-)
+summary = runner.run([MyAgent()], tasks, experiment_name="my-agent")
 print(summary.comparison_report_path)
 ```
+
+See [`docs/adapters.md`](docs/adapters.md) for the adapter guide and [`failbench/agents/langgraph_adapter.py`](failbench/agents/langgraph_adapter.py) for the validated LangGraph example.
 
 ## Task Suites
 
 FailBench ships two intentionally different task collections:
 
 - `synthetic_core`
-  Controlled baseline cases engineered to cover core failure families.
+  Controlled cases for deterministic baseline coverage and regression checks.
 - `realistic_cases`
-  Cases derived from public failure patterns or realistic reconstructions, each with explicit provenance notes in the task schema and reports.
+  Cases derived from public failure patterns or realistic reconstructions, each with explicit provenance notes.
 
-## Controlled Synthetic Baselines
-
-The original synthetic demo remains in the repo as a controlled baseline harness. It is useful for deterministic regression checks and taxonomy coverage, but it is no longer the README centerpiece.
-
-Run it with:
-
-```bash
-.venv/bin/python -m failbench.examples.demo
-```
-
-Artifacts land in [artifacts/demo](/home/toshi/FailBench/artifacts/demo).
-
-## Repository Layout
-
-```text
-failbench/
-  agents/      Adapter interfaces and sample adapters
-  runner/      Batch execution and artifact writing
-  tasks/       synthetic_core and realistic_cases suites
-  schemas/     Strong Pydantic models for durable artifacts
-  scoring/     Validators, metrics, and failure taxonomy
-  mining/      Feature extraction, clustering, and severity
-  reports/     HTML report generation and exported visuals
-  examples/    End-to-end demo entrypoints
-docs/          Architecture, schemas, adapters, taxonomy, case study
-tests/         Pytest suite
-```
+The synthetic demo remains in the repo on purpose, but it is now clearly positioned as a controlled baseline example rather than the public centerpiece.
 
 ## What The Report Answers
 
 - Which failure modes are most frequent?
-- Which failures consume the most latency and cost?
+- Which failures dominate cost, latency, or risk?
 - Which representative trajectories should be inspected first?
-- Which failures cluster together?
+- Which failures are actually the same underlying pattern?
 - Which follow-up tasks should be added next?
 
 ## Documentation
@@ -168,4 +165,4 @@ tests/         Pytest suite
 
 ## Status
 
-FailBench v0.1 is intentionally narrow. It focuses on tool-calling chat agents, browser/computer-use agents, and research agents, with failure mining and reporting as the product center of gravity.
+FailBench v0.1 is intentionally narrow. It focuses on failure-first evaluation for tool-using agents, not generic observability, not leaderboard infrastructure, and not a hosted platform.

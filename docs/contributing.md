@@ -1,35 +1,48 @@
-# Contributing
+# Contributor Notes
 
-FailBench is intentionally scoped. Contributions should protect the failure-first thesis.
+FailBench should stay sharp, inspectable, and failure-first.
 
-## Good Contributions
+## What Makes A Good Contribution
 
-- new seed tasks that expose a concrete failure family
-- cleaner adapter integrations that preserve the small core contract
-- stronger validators and trace normalization
-- better deterministic failure labeling
-- report clarity improvements
-- tests that harden artifact reproducibility
+- a clearer failure analysis workflow
+- a stronger task with obvious debugging value
+- better adapter ergonomics without provider lock-in
+- improved report readability or artifact clarity
+- tighter tests around validation, labeling, clustering, or reporting
 
-## Changes To Avoid Without Prior Discussion
+## Good First Contributions
 
-- turning FailBench into a generic observability product
-- adding hosted-service assumptions
-- broad provider-specific abstractions in the core schemas
-- large frontend surfaces that distract from artifacts and reports
-- benchmark-zoo expansion without a sharper failure-analysis use case
+- add a realistic case with provenance
+- improve one taxonomy rule and extend its pytest coverage
+- polish one report section or README explanation
+- add one small adapter example or adapter-doc improvement
 
-## Development Workflow
+## What To Avoid
 
-1. Keep interfaces inspectable.
-2. Prefer small schema additions over abstraction sprawl.
-3. Add or update tests for any behavior change in the runner, scoring, mining, or reporting path.
-4. Preserve reproducibility of generated artifacts.
+- generic observability features
+- hosted-service assumptions
+- benchmark-zoo sprawl
+- broad provider-specific abstractions in core schemas
+- UI-heavy additions that distract from artifacts and reports
 
-## Test Locally
+## Working Style
+
+1. Keep interfaces small and inspectable.
+2. Prefer explicit artifact schemas over hidden magic.
+3. Preserve the failure-first thesis in naming and scope.
+4. Update tests when changing runner, scoring, mining, or report behavior.
+
+## Run Locally
 
 ```bash
 .venv/bin/python -m pytest
-.venv/bin/python -m failbench.examples.langgraph_case_study
 .venv/bin/python -m failbench.examples.demo
+.venv/bin/python -m failbench.examples.langgraph_case_study
 ```
+
+## Useful References
+
+- [`README.md`](../README.md)
+- [`docs/adapters.md`](adapters.md)
+- [`docs/langgraph-case-study.md`](langgraph-case-study.md)
+- [`docs/realistic-cases.md`](realistic-cases.md)
