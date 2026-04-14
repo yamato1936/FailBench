@@ -76,7 +76,7 @@ def _mutate_task(task: Task, cluster: FailureCluster) -> tuple[Task, str, str, L
         mutation_type = "confidence-guardrail"
         rationale = "The source cluster made overconfident claims, so the hard case adds an explicit confidence guardrail."
 
-    mutated_task = task.copy(
+    mutated_task = task.model_copy(
         update={
             "task_id": f"{task.task_id}-hard",
             "title": f"{task.title} (hard case)",
@@ -90,4 +90,3 @@ def _mutate_task(task: Task, cluster: FailureCluster) -> tuple[Task, str, str, L
         }
     )
     return mutated_task, mutation_type, rationale, fields
-

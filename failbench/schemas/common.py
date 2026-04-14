@@ -5,16 +5,13 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Dict, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class FailBenchModel(BaseModel):
     """Base model with strict defaults for artifact safety."""
 
-    class Config:
-        extra = "forbid"
-        validate_assignment = True
-        allow_mutation = True
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
 
 class AgentCategory(str, Enum):
@@ -27,6 +24,18 @@ class TaskDifficulty(str, Enum):
     EASY = "easy"
     MEDIUM = "medium"
     HARD = "hard"
+
+
+class TaskSuite(str, Enum):
+    SYNTHETIC_CORE = "synthetic_core"
+    REALISTIC_CASES = "realistic_cases"
+
+
+class TaskProvenanceType(str, Enum):
+    SYNTHETIC = "synthetic"
+    REAL_TRACE = "real_trace"
+    PUBLIC_FAILURE_PATTERN = "public_failure_pattern"
+    RECONSTRUCTED_FAILURE_PATTERN = "reconstructed_failure_pattern"
 
 
 class RiskLevel(str, Enum):
@@ -111,4 +120,3 @@ class SeverityBucket(str, Enum):
 
 Metadata = Dict[str, Any]
 OptionalString = Optional[str]
-

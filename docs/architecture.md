@@ -5,9 +5,9 @@ FailBench is intentionally narrow. The product is a failure-mining pipeline, not
 ## Flow
 
 1. `agents/`
-   Adapters expose a small `run(task) -> episode` contract plus `metadata()`.
+   Adapters expose a small `run(task) -> episode` contract plus `metadata()`. The repo now includes a validated LangGraph adapter used in the public case study.
 2. `tasks/`
-   Seed suites define task instructions, validator contracts, output formats, available tools, and failure-target hints.
+   `synthetic_core` and `realistic_cases` define task instructions, validator contracts, output formats, available tools, failure-target hints, and task provenance.
 3. `runner/`
    The experiment runner executes task batches, writes artifact snapshots, and preserves resumable per-agent run directories.
 4. `scoring/`
@@ -23,6 +23,7 @@ FailBench is intentionally narrow. The product is a failure-mining pipeline, not
 - Artifacts are plain JSON, JSONL, HTML, and SVG.
 - Deterministic logic is the default. Optional model-assisted labeling can be layered in through the cluster labeler hook.
 - The runner is reproducible by construction: it snapshots tasks, episodes, metrics, clusters, and hard cases into a stable directory layout.
+- Realistic cases carry provenance notes so users can separate controlled synthetic coverage from stronger real-world failure patterns.
 
 ## Artifact Layout
 
@@ -58,4 +59,3 @@ Failure mining is the part most likely to become hand-wavy in agent-eval tooling
 - hard-case generation preserves lineage
 
 That keeps the v1 trustworthy and easy to debug.
-

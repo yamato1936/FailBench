@@ -162,7 +162,7 @@ class ExperimentRunner:
             error_episode.severity = score_episode_severity(error_episode, task)
             return error_episode
 
-        episode = raw_episode.copy(
+        episode = raw_episode.model_copy(
             update={
                 "episode_id": f"{run_id}-{task.task_id}",
                 "run_id": run_id,

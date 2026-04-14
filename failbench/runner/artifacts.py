@@ -43,8 +43,7 @@ class ArtifactStore:
         append_jsonl(self.episodes_path, payload)
 
     def load_episodes(self) -> List[Episode]:
-        return [Episode.parse_obj(item) for item in read_jsonl(self.episodes_path)]
+        return [Episode.model_validate(item) for item in read_jsonl(self.episodes_path)]
 
     def completed_task_ids(self) -> set[str]:
         return {episode.task_id for episode in self.load_episodes()}
-

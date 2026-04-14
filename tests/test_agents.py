@@ -1,22 +1,21 @@
 from __future__ import annotations
 
-import unittest
 
-from failbench.agents import build_demo_agents
-from failbench.tasks import load_seed_suite
-
-
-class AgentContractTests(unittest.TestCase):
-    def test_demo_agent_returns_normalized_episode(self) -> None:
-        agent = build_demo_agents()[0]
-        task = load_seed_suite()[0]
-        episode = agent.run(task)
-        self.assertEqual(episode.task_id, task.task_id)
-        self.assertTrue(episode.steps)
-        self.assertIsNotNone(episode.final_answer)
-        self.assertEqual(episode.agent.name, agent.metadata().name)
+def test_demo_agent_returns_normalized_episode(demo_agents, synthetic_tasks) -> None:
+    agent = demo_agents[0]
+    task = synthetic_tasks[0]
+    episode = agent.run(task)
+    assert episode.task_id == task.task_id
+    assert episode.steps
+    assert episode.final_answer is not None
+    assert episode.agent.name == agent.metadata().name
 
 
-if __name__ == "__main__":  # pragma: no cover
-    unittest.main()
+def test_langgraph_agent_runs_realistic_case(langgraph_agents, realistic_tasks) -> None:
+    agent = langgraph_agents[0]
+    task = realistic_tasks[0]
+    episode = agent.run(task)
+    assert episode.task_id == task.task_id
+    assert episode.steps
+    assert episode.metadata["framework"] == "langgraph"
 

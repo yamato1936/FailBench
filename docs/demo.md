@@ -1,6 +1,6 @@
-# Demo Walkthrough
+# Controlled Synthetic Demo
 
-The demo is intentionally scripted. Its purpose is not to benchmark frontier models. Its purpose is to show why failure maps are more informative than aggregate pass rates.
+The synthetic demo is intentionally controlled. Its purpose is not to benchmark frontier models. Its purpose is to keep a deterministic baseline harness for taxonomy coverage, report rendering, and regression checks.
 
 ## Run It
 
@@ -9,6 +9,11 @@ python3 -m failbench.examples.demo
 ```
 
 Outputs land in `artifacts/demo/`.
+
+## Positioning
+
+The synthetic demo is a baseline example, not the README centerpiece.
+For the more credible end-to-end example, use the LangGraph case study in `failbench.examples.langgraph_case_study`.
 
 ## Demo Agents
 
@@ -32,4 +37,3 @@ That contrast is the product thesis: two agents can look superficially similar o
 - `artifacts/demo/report.html`
 - `artifacts/demo/assets/comparison.svg`
 - `docs/assets/demo-comparison.svg`
-

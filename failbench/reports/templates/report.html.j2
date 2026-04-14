@@ -234,6 +234,10 @@
               {% for label in example.labels %}
               <span class="pill">{{ label }}</span>
               {% endfor %}
+              <p class="subtle">suite={{ example.suite }} | provenance={{ example.provenance_type }}</p>
+              {% if example.provenance_note %}
+              <p>{{ example.provenance_note }}</p>
+              {% endif %}
               <details>
                 <summary>Failure evidence</summary>
                 <p><strong>Final answer:</strong> {{ example.final_answer }}</p>
@@ -259,6 +263,10 @@
               <div class="pill">recovered</div>
               <h3>{{ example.title }}</h3>
               <p>{{ example.instruction }}</p>
+              <p class="subtle">suite={{ example.suite }} | provenance={{ example.provenance_type }}</p>
+              {% if example.provenance_note %}
+              <p>{{ example.provenance_note }}</p>
+              {% endif %}
               <details>
                 <summary>Trace</summary>
                 <p><strong>Final answer:</strong> {{ example.final_answer }}</p>

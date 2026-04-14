@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "editables"]
 build-backend = "hatchling.build"
 
 [project]
@@ -13,7 +13,7 @@ authors = [
   {name = "FailBench Contributors"},
 ]
 dependencies = [
-  "pydantic>=1.10,<2.0",
+  "pydantic>=2.7,<3.0",
   "jinja2>=3.1,<4.0",
 ]
 keywords = [
@@ -35,28 +35,20 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=8.0",
-]
-mining = [
-  "numpy>=1.26",
-  "scikit-learn>=1.5",
-]
-embeddings = [
-  "sentence-transformers>=3.0",
+  "pytest>=9.0",
+  "langgraph>=1.1.6",
 ]
 all = [
-  "pytest>=8.0",
-  "numpy>=1.26",
-  "scikit-learn>=1.5",
-  "sentence-transformers>=3.0",
+  "pytest>=9.0",
+  "langgraph>=1.1.6",
 ]
 
 [project.scripts]
 failbench-demo = "failbench.examples.demo:main"
+failbench-langgraph-case-study = "failbench.examples.langgraph_case_study:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["failbench"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-

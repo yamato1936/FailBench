@@ -9,6 +9,7 @@ Defined in `failbench/schemas/task.py`.
 Key fields:
 
 - `task_id`, `title`, `instruction`
+- `suite`
 - `category`, `difficulty`
 - `output_format`
 - `validator`
@@ -17,8 +18,10 @@ Key fields:
 - `available_tools`
 - `environment_state`
 - `metadata`
+- `provenance_type`, `provenance_note`
 
 Tasks are designed to be executable, inspectable, and easy to diff in JSON.
+The `suite` and provenance fields are what separate controlled synthetic coverage from realistic case-study tasks.
 
 ## Episode
 
@@ -61,4 +64,3 @@ These models are what the HTML report and README demo visuals are built from.
 - Keep enums compact and defensible.
 - Avoid provider-specific fields in the core episode schema.
 - Put raw provider output into `raw_logs` or `raw_artifact_paths`, not top-level normalized fields.
-

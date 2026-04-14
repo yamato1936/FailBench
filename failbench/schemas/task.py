@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from pydantic import Field, root_validator
+from pydantic import Field, model_validator
 
 from failbench.schemas.common import (
     AgentCategory,
@@ -12,7 +12,9 @@ from failbench.schemas.common import (
     FailureMode,
     OutputFormat,
     RiskLevel,
+    TaskProvenanceType,
     TaskDifficulty,
+    TaskSuite,
     ToolDefinition,
     ValidationType,
 )
@@ -33,22 +35,22 @@ class ValidationSpec(FailBenchModel):
     explanation: Optional[str] = None
     case_sensitive: bool = False
 
-    @root_validator
-    def _validate_payload(cls, values: Dict[str, Any]) -> Dict[str, Any]:
-        kind = values.get("kind")
-        if kind == ValidationType.EXACT and not values.get("expected_text"):
+    @model_validator(mode="after")
+    def _validate_payload(self) -> "ValidationSpec":
+        kind = self.kind
+        if kind == ValidationType.EXACT and not self.expected_text:
             raise ValueError("exact validation requires expected_text")
-        if kind == ValidationType.ONE_OF and not values.get("any_of"):
+        if kind == ValidationType.ONE_OF and not self.any_of:
             raise ValueError("one_of validation requires any_of")
-        if kind == ValidationType.CONTAINS_ALL and not values.get("required_substrings"):
+        if kind == ValidationType.CONTAINS_ALL and not self.required_substrings:
             raise ValueError("contains_all validation requires required_substrings")
-        if kind == ValidationType.REGEX and not values.get("regex"):
+        if kind == ValidationType.REGEX and not self.regex:
             raise ValueError("regex validation requires regex")
-        if kind == ValidationType.JSON_FIELDS and not values.get("required_json_fields"):
+        if kind == ValidationType.JSON_FIELDS and not self.required_json_fields:
             raise ValueError("json_fields validation requires required_json_fields")
-        if kind == ValidationType.NUMERIC_RANGE and values.get("numeric_target") is None:
+        if kind == ValidationType.NUMERIC_RANGE and self.numeric_target is None:
             raise ValueError("numeric_range validation requires numeric_target")
-        return values
+        return self
 
 
 class Task(FailBenchModel):
@@ -58,6 +60,7 @@ class Task(FailBenchModel):
     title: str
     instruction: str
     category: AgentCategory
+    suite: TaskSuite = TaskSuite.SYNTHETIC_CORE
     difficulty: TaskDifficulty
     output_format: OutputFormat = OutputFormat.FREE_TEXT
     validator: ValidationSpec
@@ -69,4 +72,5 @@ class Task(FailBenchModel):
     environment_state: Dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, Any] = Field(default_factory=dict)
     risk_level: RiskLevel = RiskLevel.LOW
-
+    provenance_type: TaskProvenanceType = TaskProvenanceType.SYNTHETIC
+    provenance_note: Optional[str] = None

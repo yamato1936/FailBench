@@ -29,7 +29,7 @@ FailBench is intentionally scoped. Contributions should protect the failure-firs
 ## Test Locally
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 -m failbench.examples.demo
+.venv/bin/python -m pytest
+.venv/bin/python -m failbench.examples.langgraph_case_study
+.venv/bin/python -m failbench.examples.demo
 ```
-

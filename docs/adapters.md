@@ -15,14 +15,25 @@ class MyAgent(AgentAdapter):
         ...
 ```
 
-The runner will enrich the returned episode with:
+The runner enriches the returned episode with:
 
 - validation results
 - failure labels
 - severity
 - run IDs
 
-That means adapters can focus on normalized execution capture.
+That lets adapters focus on normalized execution capture.
+
+## Validated Adapter In This Repo
+
+FailBench currently ships one validated external-framework adapter:
+
+- `LangGraph`
+  Implementation: `failbench/agents/langgraph_adapter.py`
+  Example command: `.venv/bin/python -m failbench.examples.langgraph_case_study`
+  Artifacts: `artifacts/langgraph-case-study/`
+
+This adapter executes a real compiled LangGraph over the realistic case suite and is the source of the README case study.
 
 ## Minimum Expectations For `run(task)`
 
@@ -42,33 +53,20 @@ If your agent can expose richer trace details, include:
 - raw logs
 - token usage
 
-## Example
+## Minimal End-To-End Example
 
 ```python
-from datetime import datetime
+from failbench.agents.langgraph_adapter import build_langgraph_case_study_agents
+from failbench.runner import ExperimentRunner
+from failbench.tasks import load_realistic_cases_suite
 
-from failbench.agents.base import AgentAdapter
-from failbench.schemas import AgentInfo, Episode, EpisodeStep, StepKind, Task
-
-
-class EchoAgent(AgentAdapter):
-    def metadata(self) -> AgentInfo:
-        return AgentInfo(name="echo", version="0.1", adapter_kind="custom")
-
-    def run(self, task: Task) -> Episode:
-        now = datetime.utcnow()
-        return Episode(
-            episode_id="pending",
-            run_id="pending",
-            agent=self.metadata(),
-            task_id=task.task_id,
-            task_title=task.title,
-            steps=[EpisodeStep(index=0, kind=StepKind.FINAL, summary="Echoed task", content=task.instruction)],
-            final_answer=task.instruction,
-            latency_ms=10.0,
-            started_at=now,
-            finished_at=now,
-        )
+runner = ExperimentRunner(base_output_dir="artifacts", resume=False)
+summary = runner.run(
+    agents=build_langgraph_case_study_agents(),
+    tasks=load_realistic_cases_suite(),
+    experiment_name="langgraph-case-study",
+)
+print(summary.comparison_report_path)
 ```
 
 ## Normalization Advice

@@ -102,7 +102,6 @@ def validate_answer(task: Task, answer: str) -> ValidationResult:
         validator_name=spec.kind.value,
         score=score,
         reasons=reasons,
-        expected={"validator": spec.dict()},
+        expected={"validator": spec.model_dump()},
         observed={"answer": answer},
     )
-

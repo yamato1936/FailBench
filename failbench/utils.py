@@ -43,7 +43,7 @@ def ensure_dir(path: Path) -> Path:
 def model_to_dict(model: BaseModel) -> dict:
     """Convert a Pydantic model into a JSON-ready dictionary."""
 
-    return json.loads(model.json())
+    return model.model_dump(mode="json")
 
 
 def write_json(path: Path, payload: object) -> None:

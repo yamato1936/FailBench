@@ -1,4 +1,4 @@
-"""Seed task suite engineered to expose agent failures."""
+"""Controlled synthetic core task suite engineered to expose failure families."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ CALCULATOR = ToolDefinition(
 
 
 def load_seed_suite() -> List[Task]:
-    """Return the v1 seed suite."""
+    """Return the controlled synthetic core suite."""
 
     return [
         Task(
@@ -566,4 +566,3 @@ def load_seed_suite() -> List[Task]:
             },
         ),
     ]
-

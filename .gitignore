@@ -1,11 +1,7 @@
 .venv/
+.codex
 __pycache__/
 .pytest_cache/
 *.pyc
 *.pyo
 *.pyd
-*.html
-*.jsonl
-*.log
-artifacts/
-
