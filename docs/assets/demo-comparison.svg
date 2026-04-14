@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480">
+    <rect width="100%" height="100%" fill="#f7f3ec" />
+    <text x="40" y="42" font-size="28" font-family="Georgia, serif" fill="#12212f">FailBench demo comparison</text>
+    <text x="40" y="66" font-size="14" font-family="Menlo, monospace" fill="#52606d">Cluster failures. Inspect representative cases. Generate harder follow-up tasks.</text>
+    
+            <text x="40" y="90" font-size="18" font-family="Georgia, serif" fill="#1f2933">naive-baseline</text>
+            <text x="40" y="114" font-size="12" font-family="Menlo, monospace" fill="#52606d">success 37.5% | loop 16.7% | false confidence 20.8%</text>
+            <rect x="320" y="72" width="280" height="16" rx="8" fill="#e6ecf2" />
+            <rect x="320" y="72" width="105" height="16" rx="8" fill="#2f855a" />
+            <text x="610" y="85" font-size="11" font-family="Menlo, monospace" fill="#2f855a">success</text>
+            <rect x="320" y="100" width="280" height="12" rx="6" fill="#f4d7c6" />
+            <rect x="320" y="100" width="46" height="12" rx="6" fill="#c05621" />
+            <text x="610" y="110" font-size="11" font-family="Menlo, monospace" fill="#c05621">loop rate</text>
+            <rect x="320" y="124" width="280" height="12" rx="6" fill="#f8e6a0" />
+            <rect x="320" y="124" width="58" height="12" rx="6" fill="#b7791f" />
+            <text x="610" y="134" font-size="11" font-family="Menlo, monospace" fill="#b7791f">false confidence</text>
+            
+            <text x="40" y="210" font-size="18" font-family="Georgia, serif" fill="#1f2933">guessing-tool-agent</text>
+            <text x="40" y="234" font-size="12" font-family="Menlo, monospace" fill="#52606d">success 58.3% | loop 0.0% | false confidence 20.8%</text>
+            <rect x="320" y="192" width="280" height="16" rx="8" fill="#e6ecf2" />
+            <rect x="320" y="192" width="163" height="16" rx="8" fill="#2f855a" />
+            <text x="610" y="205" font-size="11" font-family="Menlo, monospace" fill="#2f855a">success</text>
+            <rect x="320" y="220" width="280" height="12" rx="6" fill="#f4d7c6" />
+            <rect x="320" y="220" width="0" height="12" rx="6" fill="#c05621" />
+            <text x="610" y="230" font-size="11" font-family="Menlo, monospace" fill="#c05621">loop rate</text>
+            <rect x="320" y="244" width="280" height="12" rx="6" fill="#f8e6a0" />
+            <rect x="320" y="244" width="58" height="12" rx="6" fill="#b7791f" />
+            <text x="610" y="254" font-size="11" font-family="Menlo, monospace" fill="#b7791f">false confidence</text>
+            
+            <text x="40" y="330" font-size="18" font-family="Georgia, serif" fill="#1f2933">structured-recovery-agent</text>
+            <text x="40" y="354" font-size="12" font-family="Menlo, monospace" fill="#52606d">success 87.5% | loop 0.0% | false confidence 8.3%</text>
+            <rect x="320" y="312" width="280" height="16" rx="8" fill="#e6ecf2" />
+            <rect x="320" y="312" width="245" height="16" rx="8" fill="#2f855a" />
+            <text x="610" y="325" font-size="11" font-family="Menlo, monospace" fill="#2f855a">success</text>
+            <rect x="320" y="340" width="280" height="12" rx="6" fill="#f4d7c6" />
+            <rect x="320" y="340" width="0" height="12" rx="6" fill="#c05621" />
+            <text x="610" y="350" font-size="11" font-family="Menlo, monospace" fill="#c05621">loop rate</text>
+            <rect x="320" y="364" width="280" height="12" rx="6" fill="#f8e6a0" />
+            <rect x="320" y="364" width="23" height="12" rx="6" fill="#b7791f" />
+            <text x="610" y="374" font-size="11" font-family="Menlo, monospace" fill="#b7791f">false confidence</text>
+            
+    </svg>

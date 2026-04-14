@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <style>
+      :root {
+        --bg: #f7f3ec;
+        --panel: #fffdf8;
+        --ink: #17212b;
+        --muted: #5f6c78;
+        --line: #d7d1c7;
+        --accent: #af4d1f;
+        --accent-soft: #f0d7c9;
+        --ok: #2f855a;
+        --warn: #b7791f;
+        --bad: #9b2c2c;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #f1eadf 0%, var(--bg) 100%);
+        color: var(--ink);
+        font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      }
+      .shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+      .hero {
+        background: radial-gradient(circle at top right, rgba(175, 77, 31, 0.12), transparent 40%), var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 18px 50px rgba(23, 33, 43, 0.06);
+      }
+      h1, h2, h3 {
+        margin: 0 0 10px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      h1 { font-size: 2.4rem; }
+      h2 { font-size: 1.4rem; margin-top: 28px; }
+      h3 { font-size: 1.1rem; }
+      p, li {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .subtle {
+        font-family: Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .card, .cluster, .example, .hard-case, .table-wrap {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 10px 28px rgba(23, 33, 43, 0.05);
+      }
+      .metric-name {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .metric-value {
+        font-size: 1.5rem;
+        margin-top: 6px;
+      }
+      .section {
+        margin-top: 26px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-family: Menlo, Monaco, Consolas, monospace;
+        font-size: 0.75rem;
+        margin: 2px 4px 0 0;
+      }
+      details {
+        border-top: 1px dashed var(--line);
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .run-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .mode-count {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px dashed var(--line);
+        padding: 8px 0;
+        font-family: Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84rem;
+      }
+      .severity {
+        color: var(--bad);
+        font-family: Menlo, Monaco, Consolas, monospace;
+      }
+      .example ol {
+        padding-left: 18px;
+      }
+      @media (max-width: 720px) {
+        h1 { font-size: 1.9rem; }
+        .shell { padding: 20px 14px 48px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <h1>{{ title }}</h1>
+        <p>FailBench shows how agents fail, not just whether they pass. This report organizes failures into representative patterns, surfaces the most costly trajectories, and proposes the next hard cases to test.</p>
+        <p class="subtle">Experiment: {{ experiment.experiment_id }} | runs: {{ runs|length }} | artifact root: {{ experiment.artifact_root }}</p>
+      </section>
+
+      {% for run in runs %}
+      <section class="section">
+        <div class="run-header">
+          <h2>{{ run.summary.agent.name }}</h2>
+          <div class="subtle">run_id={{ run.summary.run_id }} | failures={{ run.summary.failure_count }}/{{ run.summary.task_count }}</div>
+        </div>
+        <p>{{ run.insight }}</p>
+
+        <div class="grid">
+          {% for metric_name, metric_value in run.metrics %}
+          <div class="card">
+            <div class="metric-name">{{ metric_name }}</div>
+            <div class="metric-value">{{ metric_value }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="grid section">
+          <div class="table-wrap">
+            <h3>Failure Mode Distribution</h3>
+            {% if run.failure_distribution %}
+              {% for mode, count in run.failure_distribution %}
+              <div class="mode-count">
+                <span>{{ mode }}</span>
+                <span>{{ count }}</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p>No failed episodes for this run.</p>
+            {% endif %}
+          </div>
+
+          <div class="table-wrap">
+            <h3>Failure Clusters</h3>
+            {% if run.clusters %}
+            <table>
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>Size</th>
+                  <th>Avg severity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cluster in run.clusters %}
+                <tr>
+                  <td>{{ cluster.label }}</td>
+                  <td>{{ cluster.size }}</td>
+                  <td>{{ "%.1f"|format(cluster.average_severity) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <p>No failure clusters were generated.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if run.clusters %}
+        <div class="section">
+          <h3>Cluster Notes</h3>
+          <div class="grid">
+            {% for cluster in run.clusters %}
+            <article class="cluster">
+              <div class="pill">{{ cluster.dominant_failure_mode.value }}</div>
+              <h3>{{ cluster.label }}</h3>
+              <p>{{ cluster.summary }}</p>
+              <p class="subtle">exemplar={{ cluster.exemplar_episode_id }} | avg latency={{ "%.1f"|format(cluster.average_latency_ms) }} ms | wasted cost=${{ "%.5f"|format(cluster.wasted_cost_usd) }}</p>
+              {% for trait in cluster.shared_traits %}
+              <span class="pill">{{ trait }}</span>
+              {% endfor %}
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if run.examples %}
+        <div class="section">
+          <h3>Representative Failed Episodes</h3>
+          <div class="grid">
+            {% for example in run.examples %}
+            <article class="example">
+              <div class="severity">severity {{ "%.1f"|format(example.severity) }}</div>
+              <h3>{{ example.title }}</h3>
+              <p>{{ example.instruction }}</p>
+              {% for label in example.labels %}
+              <span class="pill">{{ label }}</span>
+              {% endfor %}
+              <details>
+                <summary>Failure evidence</summary>
+                <p><strong>Final answer:</strong> {{ example.final_answer }}</p>
+                <p><strong>Validation reasons:</strong> {{ example.validation_reasons|join("; ") }}</p>
+                <ol>
+                  {% for step in example.trace %}
+                  <li>{{ step }}</li>
+                  {% endfor %}
+                </ol>
+              </details>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if run.recovered_examples %}
+        <div class="section">
+          <h3>Recovered Trajectories</h3>
+          <div class="grid">
+            {% for example in run.recovered_examples %}
+            <article class="example">
+              <div class="pill">recovered</div>
+              <h3>{{ example.title }}</h3>
+              <p>{{ example.instruction }}</p>
+              <details>
+                <summary>Trace</summary>
+                <p><strong>Final answer:</strong> {{ example.final_answer }}</p>
+                <ol>
+                  {% for step in example.trace %}
+                  <li>{{ step }}</li>
+                  {% endfor %}
+                </ol>
+              </details>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if run.hard_cases %}
+        <div class="section">
+          <h3>Suggested Next Hard Cases</h3>
+          <div class="grid">
+            {% for hard_case in run.hard_cases %}
+            <article class="hard-case">
+              <div class="pill">{{ hard_case.mutation_type }}</div>
+              <h3>{{ hard_case.task.title }}</h3>
+              <p>{{ hard_case.rationale }}</p>
+              <p class="subtle">source cluster={{ hard_case.source_cluster_id }} | source task={{ hard_case.source_task_id }}</p>
+              <details>
+                <summary>Mutated task</summary>
+                <p>{{ hard_case.task.instruction }}</p>
+              </details>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+  </body>
+</html>

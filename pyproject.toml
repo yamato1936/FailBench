@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "failbench"
+version = "0.1.0"
+description = "Failure-first evaluation infrastructure for AI agents."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "FailBench Contributors"},
+]
+dependencies = [
+  "pydantic>=1.10,<2.0",
+  "jinja2>=3.1,<4.0",
+]
+keywords = [
+  "agent-evaluation",
+  "benchmarking",
+  "failure-analysis",
+  "reliability",
+  "tracing",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+mining = [
+  "numpy>=1.26",
+  "scikit-learn>=1.5",
+]
+embeddings = [
+  "sentence-transformers>=3.0",
+]
+all = [
+  "pytest>=8.0",
+  "numpy>=1.26",
+  "scikit-learn>=1.5",
+  "sentence-transformers>=3.0",
+]
+
+[project.scripts]
+failbench-demo = "failbench.examples.demo:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["failbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
