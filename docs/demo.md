@@ -13,7 +13,7 @@ Outputs land in `artifacts/demo/`.
 ## Positioning
 
 The synthetic demo is a baseline example, not the README centerpiece.
-For the more credible end-to-end example, use the LangGraph case study in `failbench.examples.langgraph_case_study`.
+For the more credible end-to-end examples, use the Codex case study in `failbench.examples.codex_case_study` or the LangGraph case study in `failbench.examples.langgraph_case_study`.
 
 ## Demo Agents
 

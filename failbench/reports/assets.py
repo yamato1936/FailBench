@@ -38,9 +38,8 @@ def write_comparison_svg(summary: ExperimentSummary, output_path: Path) -> None:
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
     <rect width="100%" height="100%" fill="#f7f3ec" />
-    <text x="40" y="42" font-size="28" font-family="Georgia, serif" fill="#12212f">FailBench demo comparison</text>
+    <text x="40" y="42" font-size="28" font-family="Georgia, serif" fill="#12212f">FailBench comparison</text>
     <text x="40" y="66" font-size="14" font-family="Menlo, monospace" fill="#52606d">Cluster failures. Inspect representative cases. Generate harder follow-up tasks.</text>
     {''.join(rows)}
     </svg>"""
     output_path.write_text(svg, encoding="utf-8")
-

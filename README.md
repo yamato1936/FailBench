@@ -40,7 +40,7 @@ That is the fastest way to see the product. It runs the controlled baseline exam
 - a report at [`artifacts/demo/report.html`](artifacts/demo/report.html)
 - representative failure clusters and hard-case proposals
 
-The synthetic demo is the quickest path to understand the output shape. The LangGraph case study below is the proof that the same workflow works with a real OSS agent framework.
+The synthetic demo is the quickest path to understand the output shape. The Codex case study below is the proof that the same workflow works with a real agent CLI and committed artifacts.
 
 ## How FailBench Differs
 
@@ -52,57 +52,68 @@ The synthetic demo is the quickest path to understand the output shape. The Lang
 | Hard-case generation | rare | no | first-class |
 | Inspectable artifacts | sometimes | trace-heavy | JSON artifacts plus HTML report |
 
-## Proof: Real Adapter Case Study
+## Proof: Real Adapter Case Studies
 
-FailBench ships one validated external-framework adapter today:
+FailBench ships two validated adapters in this repo:
 
+- `Codex`
+  Runnable via `.venv/bin/python -m failbench.examples.codex_case_study`
+  Adapter implementation: [`failbench/agents/codex_adapter.py`](failbench/agents/codex_adapter.py)
+  Real run artifacts: [`artifacts/codex-case-study/`](artifacts/codex-case-study/)
 - `LangGraph`
   Runnable via `.venv/bin/python -m failbench.examples.langgraph_case_study`
   Adapter implementation: [`failbench/agents/langgraph_adapter.py`](failbench/agents/langgraph_adapter.py)
   Real run artifacts: [`artifacts/langgraph-case-study/`](artifacts/langgraph-case-study/)
 
-If you want the real adapter case study rather than the controlled demo:
+### Codex: Baseline -> Failure Discovery -> Fix -> Rerun
+
+Prerequisite: the `codex` CLI must be installed and authenticated locally.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m failbench.examples.langgraph_case_study
+.venv/bin/python -m pip install .
+.venv/bin/python -m failbench.examples.codex_case_study
 ```
 
-This run executes a real compiled LangGraph over the realistic case suite, writes committed artifacts to [`artifacts/langgraph-case-study/`](artifacts/langgraph-case-study/), and generates an HTML report at [`artifacts/langgraph-case-study/report.html`](artifacts/langgraph-case-study/report.html).
+This case study runs real `codex exec --json` tasks over a realistic slice, writes committed per-task input packs and episodes to [`artifacts/codex-case-study/`](artifacts/codex-case-study/), and generates an HTML report at [`artifacts/codex-case-study/report.html`](artifacts/codex-case-study/report.html).
 
-Observed in the committed baseline run:
-
-- `FALSE_CONFIDENCE`
-- `MISSING_INFORMATION_HANDLING`
-- `TOOL_ARGUMENT_ERROR`
-- `LOOPING_OR_STALL`
-- `FORMAT_NONCOMPLIANCE`
+The baseline wrapper was intentionally completion-biased. FailBench surfaced a dominant ambiguity-handling cluster, and the fix was concrete: switch to an evidence-aware wrapper that allows abstention labels and forbids near-match claims.
 
 Measured improvement from the committed rerun:
 
 | Metric | Baseline | Fixed |
 | --- | ---: | ---: |
-| Success rate | 12.5% | 100.0% |
-| False-confidence rate | 50.0% | 0.0% |
-| Loop rate | 12.5% | 0.0% |
-| Recoverability rate | 0.0% | 100.0% |
+| Success rate | 60.0% | 100.0% |
+| False-confidence rate | 40.0% | 0.0% |
+| Avg latency | 45.3 s | 22.3 s |
 
-This case study is proof that FailBench works on a real OSS agent framework. It is not the only entrypoint.
+Observed in the committed baseline run:
+
+- `MISSING_INFORMATION_HANDLING`
+- `FALSE_CONFIDENCE`
 
 More detail:
 
+- case study note: [`docs/codex-case-study.md`](docs/codex-case-study.md)
+- observed failures note: [`artifacts/codex-case-study/observed-failures.md`](artifacts/codex-case-study/observed-failures.md)
+- summary artifact: [`artifacts/codex-case-study/summary.json`](artifacts/codex-case-study/summary.json)
+
+### LangGraph: Second Validated Example
+
+The LangGraph case study remains in the repo as a second validated example with a different failure surface:
+
+- install prerequisite: `.venv/bin/python -m pip install -e ".[dev]"`
 - case study note: [`docs/langgraph-case-study.md`](docs/langgraph-case-study.md)
 - observed failures note: [`artifacts/langgraph-case-study/observed-failures.md`](artifacts/langgraph-case-study/observed-failures.md)
 - summary artifact: [`artifacts/langgraph-case-study/summary.json`](artifacts/langgraph-case-study/summary.json)
 
 ## Failure Map Figure
 
-![FailBench LangGraph case study](docs/assets/langgraph-case-study.svg)
+![FailBench Codex case study](docs/assets/codex-case-study.svg)
 
-Start with the orange bars: the baseline still loops and overcommits under uncertainty, while the fixed agent removes both patterns entirely.
-Then compare the green bars: the rerun is not just more accurate, it is more stable because the missing-information and confirmation failures were addressed directly.
-The recovered traces in the HTML report matter too: the fixed agent still hits tool errors, but it turns them into successful episodes instead of failed clusters.
+Start with the yellow bar: the completion-biased wrapper pushes Codex to guess under ambiguity, and that becomes the dominant failure cluster.
+Then compare the green bars: the evidence-aware rerun is not just more cautious, it actually completes more tasks successfully while cutting wasted search time.
+Open the representative failed traces first: the baseline commits to concrete answers where the local evidence only supports `NEED_INFO` or `INSUFFICIENT_EVIDENCE`.
 
 ## Build Your Own Adapter
 
@@ -111,28 +122,28 @@ FailBench keeps the adapter contract intentionally small. An adapter only needs 
 - `metadata() -> AgentInfo`
 - `run(task) -> Episode`
 
-Minimal example:
+Minimal end-to-end example with the real Codex adapter:
 
 ```python
-from failbench.agents.base import AgentAdapter
+from pathlib import Path
+
+from failbench.agents.codex_adapter import CodexAdapter, CodexAdapterProfile
 from failbench.runner import ExperimentRunner
-from failbench.schemas import AgentInfo, Episode, Task
+from failbench.tasks import load_realistic_cases_suite
 
 
-class MyAgent(AgentAdapter):
-    def metadata(self) -> AgentInfo:
-        ...
-
-    def run(self, task: Task) -> Episode:
-        ...
-
-
+agent = CodexAdapter(
+    CodexAdapterProfile(name="codex-local", version="local", prompt_style="evidence_aware"),
+    codex_home=Path(".codex-home"),
+    auth_source_dir=Path.home() / ".codex",
+    workspace_root="artifacts/codex-smoke/input-packs",
+)
 runner = ExperimentRunner(base_output_dir="artifacts", resume=False)
-summary = runner.run([MyAgent()], tasks, experiment_name="my-agent")
+summary = runner.run([agent], load_realistic_cases_suite()[:2], experiment_name="codex-smoke")
 print(summary.comparison_report_path)
 ```
 
-See [`docs/adapters.md`](docs/adapters.md) for the adapter guide and [`failbench/agents/langgraph_adapter.py`](failbench/agents/langgraph_adapter.py) for the validated LangGraph example.
+Custom adapters still only need `metadata()` and `run(task)`. See [`docs/adapters.md`](docs/adapters.md) for the contract and [`failbench/agents/codex_adapter.py`](failbench/agents/codex_adapter.py) for the real CLI normalization path.
 
 ## Task Suites
 
@@ -159,6 +170,7 @@ The synthetic demo remains in the repo on purpose, but it is now clearly positio
 - [Schema Reference](docs/schemas.md)
 - [Adapter Guide](docs/adapters.md)
 - [Failure Taxonomy](docs/taxonomy.md)
+- [Codex Case Study](docs/codex-case-study.md)
 - [LangGraph Case Study](docs/langgraph-case-study.md)
 - [Controlled Synthetic Demo](docs/demo.md)
 - [Contributing](docs/contributing.md)
@@ -166,3 +178,15 @@ The synthetic demo remains in the repo on purpose, but it is now clearly positio
 ## Status
 
 FailBench v0.1 is intentionally narrow. It focuses on failure-first evaluation for tool-using agents, not generic observability, not leaderboard infrastructure, and not a hosted platform.
+
+Validated now:
+
+- `Codex`
+- `LangGraph`
+
+Scoped next:
+
+- `Cursor CLI`
+  Next step is to validate a stable non-interactive command path that emits machine-readable traces. The current WSL-accessible `cursor` binary in the maintainer environment fails before a usable trace can be captured.
+- `Claude Code`
+  Treat as experimental until its CLI output exposes stable, inspectable tool events that map cleanly into the FailBench episode schema.

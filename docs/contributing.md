@@ -40,6 +40,12 @@ FailBench should stay sharp, inspectable, and failure-first.
 .venv/bin/python -m failbench.examples.langgraph_case_study
 ```
 
+If you have the `codex` CLI installed and authenticated locally, you can also run:
+
+```bash
+.venv/bin/python -m failbench.examples.codex_case_study
+```
+
 ## Useful References
 
 - [`README.md`](../README.md)

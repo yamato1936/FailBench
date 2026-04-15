@@ -28,6 +28,14 @@ FailBench is intentionally narrow: failure-first evaluation for AI agents. Good 
 .venv/bin/python -m failbench.examples.langgraph_case_study
 ```
 
+## Optional Real Adapter Validation
+
+If you have the `codex` CLI installed and authenticated locally:
+
+```bash
+.venv/bin/python -m failbench.examples.codex_case_study
+```
+
 ## Deeper Contributor Docs
 
 For a little more detail, see:

@@ -45,6 +45,7 @@ all = [
 
 [project.scripts]
 failbench-demo = "failbench.examples.demo:main"
+failbench-codex-case-study = "failbench.examples.codex_case_study:main"
 failbench-langgraph-case-study = "failbench.examples.langgraph_case_study:main"
 
 [tool.hatch.build.targets.wheel]

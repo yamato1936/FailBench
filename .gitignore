@@ -1,5 +1,7 @@
 .venv/
 .codex
+.codex-home/
+.failbench/
 __pycache__/
 .pytest_cache/
 *.pyc
